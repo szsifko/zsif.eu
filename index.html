@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stefan Zsifkovits</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Loki, Mira und Odin sitzen auf dem Zaun"></canvas>
+    <!-- covers the page while the scene is built and while switching seasons -->
+    <div id="fade" class="fade visible" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <h1 class="name">Stefan Zsifkovits</h1>
+      <nav class="links">
+        <a href="https://www.linkedin.com/in/stefan-zsifkovits-54138623a" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="6.6" y="10" width="2.2" height="7.2" fill="currentColor"/><circle cx="7.7" cy="7.3" r="1.3" fill="currentColor"/><path d="M11 10h2.1v1.1c.5-.8 1.4-1.3 2.5-1.3 2 0 2.9 1.3 2.9 3.4v4h-2.2v-3.7c0-1-.4-1.7-1.3-1.7-1 0-1.8.7-1.8 1.9v3.5H11z" fill="currentColor"/></svg>
+        </a>
+        <a href="https://www.instagram.com/_gestevelterkater/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (_gestevelterkater)" title="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg>
+        </a>
+        <a href="https://home.zsif.eu" target="_blank" rel="noopener noreferrer" aria-label="Home Assistant" title="Home Assistant">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 9.6V20h12.4V9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="14" r="1.6" fill="currentColor"/><path d="M12 15.6V20M12 14l-2.6-2.4M12 14l2.6-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </a>
+        <!-- href is filled in by main.js, keeps the address away from simple spam scrapers -->
+        <a id="mail-link" href="#" aria-label="E-Mail" title="E-Mail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </a>
+        <button id="daynight" type="button" aria-label="Tag/Nacht umschalten" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- season switch under the day/night button; the current one is marked by main.js -->
+    <nav class="seasons" aria-label="Jahreszeit">
+      <button type="button" data-season="fruehling" aria-label="Frühling" title="Frühling">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="7" r="3"/><circle cx="16.8" cy="10.5" r="3"/><circle cx="15" cy="16" r="3"/><circle cx="9" cy="16" r="3"/><circle cx="7.2" cy="10.5" r="3"/></g><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
+      </button>
+      <button type="button" data-season="sommer" aria-label="Sommer" title="Sommer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+      </button>
+      <button type="button" data-season="herbst" aria-label="Herbst" title="Herbst">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.6 3.4 3-1.4-.6 3.6 3.6.2-2.6 2.6 2.4 1.8-3.6 1.2.8 3.2-3.4-1.4L12 18.4l-1.2-3.2-3.4 1.4.8-3.2-3.6-1.2 2.4-1.8L4.4 7.8 8 7.6 7.4 4 10.4 5.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10v11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" data-season="winter" aria-label="Winter" title="Winter">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.5 4.2 12 6.2l2.5-2M9.5 19.8 12 17.8l2.5 2M4.2 10.4l3-.6-1-2.9M19.8 13.6l-3 .6 1 2.9M4.2 13.6l3 .6-1 2.9M19.8 10.4l-3-.6 1-2.9"/></g></svg>
+      </button>
+      <!-- TEMP: preview of the christmas decoration -->
+      <button type="button" data-season="weihnachten" aria-label="Weihnachten" title="Weihnachten">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l3.2 5h-1.8l3.6 5.2h-2l4 5.8H5l4-5.8H7l3.6-5.2H8.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 18.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+
+    <dialog id="cat-photo" class="cat-photo">
+      <img src="" alt="" />
+      <div class="cat-photo-bar">
+        <h2></h2>
+        <form method="dialog">
+          <button type="submit">Schließen</button>
+        </form>
+      </div>
+    </dialog>
+
+    <button id="imprint-open" class="imprint-link" type="button">Impressum &amp; Datenschutz</button>
+    <dialog id="egg-photo" class="cat-photo egg-photo">
+      <img src="ostern/stinatzer-ostereier.jpg" alt="Gekratzte Ostereier aus Stinatz" />
+      <div class="cat-photo-bar">
+        <h2>Stinatzer Ostereier</h2>
+        <form method="dialog">
+          <button type="submit">Schließen</button>
+        </form>
+      </div>
+      <p class="egg-text">
+        Im südburgenländischen Stinatz werden Ostereier gefärbt und mit einer feinen Klinge kunstvoll verziert.
+        <a href="https://de.wikipedia.org/wiki/Stinatz" target="_blank" rel="noopener">Stinatz auf Wikipedia</a>
+      </p>
+      <p class="egg-credit">
+        Foto: NiklasKiri,
+        <a href="https://commons.wikimedia.org/wiki/File:Stinatzer_Ostereier.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>,
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+      </p>
+    </dialog>
+
+    <dialog id="imprint" class="imprint">
+      <h2>Impressum</h2>
+      <p>Offenlegung gemäß § 25 Mediengesetz</p>
+      <p>
+        <strong>Medieninhaber:</strong><br />
+        Stefan Zsifkovits<br />
+        7531 Kemeten, Österreich
+      </p>
+      <p><strong>Inhalt:</strong> private Website, persönliche Vorstellung</p>
+      <p><strong>Kontakt:</strong> <a data-mail href="#"></a></p>
+
+      <h2>Datenschutz</h2>
+      <p>
+        <strong>Verantwortlich:</strong> Stefan Zsifkovits, 7531 Kemeten, Österreich,
+        <a data-mail href="#"></a>
+      </p>
+      <p>
+        <strong>Server-Logs:</strong> Beim Aufruf dieser Website verarbeitet der Webhoster technisch notwendige
+        Zugriffsdaten (IP-Adresse, Zeitpunkt, aufgerufene Seite, Browser). Das dient ausschließlich dem sicheren
+        Betrieb der Website (Art. 6 Abs. 1 lit. f DSGVO). Die Daten werden nicht ausgewertet und nach kurzer Zeit gelöscht.
+      </p>
+      <p>
+        <strong>Hosting:</strong> GoDaddy.com, LLC, 2155 E. GoDaddy Way, Tempe, AZ 85284, USA. Dabei können Daten in
+        die USA übermittelt werden. Grundlage dafür ist das EU-US Data Privacy Framework, nach dem GoDaddy zertifiziert ist.
+      </p>
+      <p>
+        <strong>Keine Cookies, kein Tracking:</strong> Diese Website setzt keine Cookies, verwendet keine Analyse-Tools
+        und lädt keine Inhalte von fremden Servern. Die Schrift wird mit der Website ausgeliefert.
+      </p>
+      <p>
+        <strong>Tag/Nacht-Einstellung:</strong> Tag oder Nacht richtet sich nach der Uhrzeit deines Geräts. Wenn du den
+        Tag/Nacht-Schalter benutzt, wird deine Auswahl nur in diesem Browser-Tab gespeichert, nicht übertragen und
+        beim Schließen des Tabs gelöscht.
+      </p>
+      <p>
+        <strong>Externe Links:</strong> Die Links zu LinkedIn und Instagram öffnen die jeweilige Plattform erst beim
+        Anklicken. Ab dann gelten deren Datenschutzbestimmungen.
+      </p>
+      <p>
+        <strong>Deine Rechte:</strong> Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der
+        Verarbeitung, Datenübertragbarkeit und Widerspruch. Wende dich dafür an die oben genannte E-Mail-Adresse.
+        Außerdem kannst du dich bei der österreichischen Datenschutzbehörde (dsb.gv.at) beschweren.
+      </p>
+      <form method="dialog">
+        <button type="submit">Schließen</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

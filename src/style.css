@@ -1,0 +1,407 @@
+:root {
+  --text: #1d2430;
+  --text-muted: rgba(29, 36, 48, 0.65);
+  --chip: rgba(255, 255, 255, 0.55);
+  --chip-hover: rgba(255, 255, 255, 0.8);
+  --bg: #9ccbea;
+}
+
+:root[data-theme='night'] {
+  --text: #eef1f7;
+  --text-muted: rgba(238, 241, 247, 0.6);
+  --chip: rgba(255, 255, 255, 0.1);
+  --chip-hover: rgba(255, 255, 255, 0.22);
+  --bg: #1f2d4d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  transition: background-color 0.8s, color 0.8s;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+}
+
+.topbar {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 2;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.links {
+  display: flex;
+  gap: 8px;
+}
+
+.links a,
+.links button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--text);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s;
+}
+
+.links a:hover,
+.links button:hover,
+.links a:focus-visible,
+.links button:focus-visible {
+  background: var(--chip-hover);
+}
+
+.links svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* season buttons in a column under the day/night button */
+.seasons {
+  position: fixed;
+  top: 66px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 2;
+}
+
+.seasons button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--text);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  opacity: 0.7;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.seasons button:hover,
+.seasons button:focus-visible {
+  background: var(--chip-hover);
+  opacity: 1;
+}
+
+.seasons button[aria-pressed='true'] {
+  background: var(--chip-hover);
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--text-muted);
+}
+
+.seasons svg {
+  width: 20px;
+  height: 20px;
+}
+
+#daynight .icon-sun {
+  display: none;
+}
+
+:root[data-theme='night'] #daynight .icon-sun {
+  display: block;
+}
+
+:root[data-theme='night'] #daynight .icon-moon {
+  display: none;
+}
+
+.cat-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--chip-hover);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  backdrop-filter: blur(6px);
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s, background-color 0.2s;
+  z-index: 1;
+}
+
+.cat-label.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cat-label:hover,
+.cat-label:focus-visible {
+  background: var(--chip);
+  text-decoration: underline;
+}
+
+.cat-photo {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #1d2430;
+  font-family: 'Inter', system-ui, sans-serif;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme='night'] .cat-photo {
+  background: #1b2236;
+  color: #eef1f7;
+}
+
+.cat-photo::backdrop {
+  background: rgba(10, 14, 24, 0.55);
+}
+
+.cat-photo img {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 120px);
+  object-fit: cover;
+}
+
+.cat-photo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.cat-photo h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.cat-photo button {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:root[data-theme='night'] .cat-photo button {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.egg-photo img {
+  max-height: min(340px, calc(100vh - 260px));
+}
+
+.egg-text,
+.egg-credit {
+  margin: 0;
+  padding: 0 16px 12px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.egg-credit {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.egg-photo a {
+  color: inherit;
+}
+
+@media (max-width: 520px) {
+  .seasons {
+    top: 60px;
+    right: 16px;
+  }
+
+  .topbar {
+    top: 14px;
+    right: 16px;
+    left: 16px;
+    justify-content: space-between;
+  }
+}
+
+/* short hint on phones that the view can be swiped sideways */
+.swipe-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.swipe-hint.visible {
+  opacity: 1;
+}
+
+/* TEMP debug badge for the pause key */
+.pause-badge {
+  position: fixed;
+  left: 24px;
+  top: 20px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #d9383a;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: none;
+  z-index: 3;
+}
+
+.pause-badge.visible {
+  display: block;
+}
+
+.imprint-link {
+  position: fixed;
+  right: 24px;
+  bottom: 14px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.imprint-link:hover,
+.imprint-link:focus-visible {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.imprint {
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 24px 28px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #1d2430;
+  font-family: 'Inter', system-ui, sans-serif;
+  line-height: 1.5;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme='night'] .imprint {
+  background: #1b2236;
+  color: #eef1f7;
+}
+
+.imprint::backdrop {
+  background: rgba(10, 14, 24, 0.45);
+}
+
+.imprint h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.imprint p {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+}
+
+.imprint button {
+  margin-top: 4px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .imprint-link {
+    right: 16px;
+  }
+}
+
+:root[data-theme='night'] .imprint button {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.imprint {
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.imprint h2 + p,
+.imprint p + h2 {
+  margin-top: 16px;
+}
+
+.imprint a {
+  color: inherit;
+}
+
+/* soft cover while the scene loads or the season is switched */
+.fade {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s;
+  z-index: 5;
+}
+
+.fade.visible {
+  opacity: 1;
+}
