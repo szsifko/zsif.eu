@@ -6,7 +6,6 @@ import '@fontsource/inter/latin-700.css';
 import './style.css';
 import { createCat, updateCat, toggleFacing, setInkNight } from './cats.js';
 import { catProfiles } from './catProfiles.js';
-import { createSomali, updateSomali } from './somali.js';
 import { createEnvironment, FENCE_TOP } from './environment.js';
 import { chooseSeason, currentSeasonKey } from './season.js';
 
@@ -34,11 +33,19 @@ const cats = catProfiles.map((profile, i) => {
   scene.add(cat.root);
   return cat;
 });
-//TEMP: the new rigged cat model, right of Odin, to compare
-const somali = createSomali();
-//hidden for now, the model stays in the code
-somali.root.visible = false;
-scene.add(somali.root);
+//the rigged Somali cat from somali.js, right of Odin: kept in the code but switched off; while off, neither the
+//module nor its model is loaded or built into the site
+const SHOW_SOMALI = false;
+let somali = null;
+let updateSomali = null;
+if (SHOW_SOMALI) {
+  import('./somali.js').then((module) => {
+    somali = module.createSomali();
+    updateSomali = module.updateSomali;
+    scene.add(somali.root);
+    resize();
+  });
+}
 
 //rough local sunrise and sunset in Austria per month, as hours (summer time included)
 const SUN_TIMES = [
@@ -145,7 +152,7 @@ photoDialog.addEventListener('click', (e) => {
 function catAt(clientX, clientY) {
   const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const hit = raycaster.intersectObjects([...cats, somali].filter((c) => c.root.visible).map((c) => c.root), true).find((h) => h.object.userData.cat);
+  const hit = raycaster.intersectObjects([...cats, somali].filter((c) => c?.root.visible).map((c) => c.root), true).find((h) => h.object.userData.cat);
   return hit?.object.userData.cat ?? null;
 }
 
@@ -182,7 +189,9 @@ function rebuildScene() {
   for (const cat of cats) {
     scene.add(cat.root);
   }
-  scene.add(somali.root);
+  if (somali) {
+    scene.add(somali.root);
+  }
   environment.setNight(night, true);
   disposeScene(old);
 }
@@ -389,7 +398,7 @@ function resize() {
   cats.forEach((cat, i) => {
     cat.root.position.x = (i - 1) * 0.95 + catShift;
   });
-  somali.root.position.set(2 * 0.95 + catShift, FENCE_TOP, 0);
+  somali?.root.position.set(2 * 0.95 + catShift, FENCE_TOP, 0);
   const tanH = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * camera.aspect;
   let distance = 5.6;
   for (const [x, z] of framePoints) {
@@ -462,7 +471,9 @@ renderer.setAnimationLoop(() => {
     placeCamera();
   }
   setInkNight(environment.nightAmount);
-  updateSomali(somali, dt, look, lookPoint);
+  if (somali) {
+    updateSomali(somali, dt, look, lookPoint);
+  }
   cats.forEach((cat, i) => {
     updateCat(cat, time, dt, look, lookPoint);
     cat.head.getWorldPosition(labelPos);

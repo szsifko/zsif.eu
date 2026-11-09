@@ -4,7 +4,8 @@ import { TURN_SECONDS, HOP_HEIGHT, whiskerBurst, taperedHair } from './cats.js';
 
 //"Somali Cat Animated" by DreamNoms (Sketchfab, CC BY 4.0): a rigged cat that sits in its SittingIdle animation.
 //The model is loaded once and cloned per cat; the root is placed at once and the cat shows up when loaded
-const loading = new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}models/somali_cat.glb`);
+//outside public/, so the file only goes into the build together with this module
+const loading = new GLTFLoader().loadAsync(new URL('../models/somali_cat.glb', import.meta.url).href);
 
 //hand made changes to the shape, from the editor on the test page: per mesh, vertex index -> move in the mesh's own space
 //the seat at the back, rounded onto the fence rail by hand (both sides)

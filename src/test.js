@@ -21,7 +21,7 @@ scene.add(sun);
 
 const info = document.getElementById('info');
 const mixerHolder = { mixer: null };
-new GLTFLoader().load('/test/cat_rigged.glb', (gltf) => {
+new GLTFLoader().load(new URL('../models/cat_rigged.glb', import.meta.url).href, (gltf) => {
   const model = gltf.scene;
   scene.add(model);
   const box = new THREE.Box3().setFromObject(model);
