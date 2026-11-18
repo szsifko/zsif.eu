@@ -405,3 +405,151 @@ body {
 .fade.visible {
   opacity: 1;
 }
+
+/* loader: a ball of wool rolls out its thread, a sitting black cat hops after it. Pure css transforms, so it keeps
+   moving while the scene is built and the page itself is busy; it fills up over time, the build gives no real progress */
+.fade {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader {
+  width: min(320px, 72vw);
+  overflow: hidden;
+}
+
+.loader-thread {
+  stroke: #5b9fd8;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.loader-yarn-ball {
+  fill: #5b9fd8;
+  stroke: #1b1a20;
+  stroke-width: 1.5;
+}
+
+.loader-yarn-light,
+.loader-yarn-dark {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.loader-yarn-light {
+  stroke: #a1cdf2;
+  stroke-width: 1.5;
+}
+
+.loader-yarn-dark {
+  stroke: #2f6ea5;
+  stroke-width: 1.3;
+}
+
+.loader-yarn {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.loader-cat {
+  fill: #16151a;
+}
+
+.loader-tail {
+  fill: none;
+  stroke: #16151a;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: -10px 74px;
+}
+
+.loader-head {
+  transform-box: view-box;
+  transform-origin: 4px 38px;
+}
+
+/* the ball travels nine tenths of the way, the cat keeps 42 units behind it */
+.fade.loading .loader-thread {
+  animation: loader-unroll 4s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+.fade.loading .loader-yarn-track,
+.fade.loading .loader-cat-track {
+  animation: loader-roll 4s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+.fade.loading .loader-yarn {
+  animation: loader-spin 4s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+.fade.loading .loader-cat {
+  animation: loader-hop 0.45s ease-in-out infinite;
+}
+
+.fade.loading .loader-tail {
+  animation: loader-wag 1.2s ease-in-out infinite alternate;
+}
+
+.fade.loading .loader-head {
+  animation: loader-tilt 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes loader-unroll {
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+@keyframes loader-roll {
+  to {
+    transform: translateX(234px);
+  }
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(1100deg);
+  }
+}
+
+@keyframes loader-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes loader-wag {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes loader-tilt {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade.loading .loader-cat,
+  .fade.loading .loader-tail,
+  .fade.loading .loader-head,
+  .fade.loading .loader-yarn {
+    animation: none;
+  }
+}

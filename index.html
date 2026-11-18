@@ -9,7 +9,30 @@
   <body>
     <canvas id="scene" aria-label="Loki, Mira und Odin sitzen auf dem Zaun"></canvas>
     <!-- covers the page while the scene is built and while switching seasons -->
-    <div id="fade" class="fade visible" aria-hidden="true"></div>
+    <div id="fade" class="fade visible loading" aria-hidden="true">
+      <!-- a sitting black cat hops after a rolling ball of wool -->
+      <svg class="loader" viewBox="0 0 320 90">
+        <line class="loader-thread" x1="30" y1="78" x2="290" y2="78" />
+        <g class="loader-yarn-track">
+          <g class="loader-yarn">
+            <circle cx="30" cy="66" r="12" class="loader-yarn-ball" />
+            <path d="M20 61 C26 58 36 58 41 63 M19 66 C26 63 36 63 42 68 M20 71 C26 67 35 67 40 72" class="loader-yarn-light" />
+            <path d="M25 56 C21 63 22 72 27 77 M31 54 C27 62 28 71 32 78 M36 56 C32 63 33 72 37 75" class="loader-yarn-dark" />
+          </g>
+        </g>
+        <g class="loader-cat-track">
+          <g class="loader-cat">
+            <path class="loader-tail" d="M-10 74 C-22 74 -28 70 -28 60" />
+            <path d="M-12 76 C-17 64 -14 50 -5 45 C1 42 8 45 10 52 C12 60 12 69 10 76 Z" />
+            <path d="M2 62 L4 76 L9 76 L8 62 Z" />
+            <g class="loader-head">
+              <ellipse cx="4" cy="38" rx="8" ry="7.5" />
+              <path d="M-2 34 L-1 25 L4 32 Z M5 32 L10 25 L11 35 Z" />
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
 
     <header class="topbar">
       <h1 class="name">Stefan Zsifkovits</h1>

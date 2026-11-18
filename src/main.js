@@ -166,6 +166,12 @@ document.querySelectorAll('[data-mail]').forEach((el) => {
 
 const fade = document.querySelector('#fade');
 let fadeDone = false;
+//the loader stops once the cover has faded out, so it doesn't jump back while still visible
+fade.addEventListener('transitionend', () => {
+  if (!fade.classList.contains('visible')) {
+    fade.classList.remove('loading');
+  }
+});
 //the whole scenery is built for one season: a switch builds a new scene behind the fade and keeps the cats
 const seasonButtons = [...document.querySelectorAll('.seasons button')];
 function markSeason() {
@@ -203,7 +209,10 @@ for (const button of seasonButtons) {
     }
     chooseSeason(button.dataset.season);
     markSeason();
-    fade.classList.add('visible');
+    //the loader starts over from the left
+    fade.classList.remove('loading');
+    void fade.offsetWidth;
+    fade.classList.add('visible', 'loading');
     //once the cover is fully there, swap the scene and fade back in after the next frames
     setTimeout(() => {
       rebuildScene();
