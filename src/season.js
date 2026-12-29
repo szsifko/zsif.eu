@@ -68,7 +68,8 @@ export const isLateAutumn = () => SEASON === 'herbst' && ((today.getMonth() === 
 //the heating smokes from the chimney in autumn and winter
 export const isHeatingSeason = () => SEASON === 'herbst' || SEASON === 'winter';
 
-//TEMP: 'weihnachten' previews the christmas decoration in a winter scene
+//'weihnachten' switches to the festive winter scene with the christmas decoration; active automatically
+//from December 20th to 30th, the button simply mirrors what visitors already see during those days
 let christmasPreview = false;
 export const currentSeasonKey = () => (christmasPreview ? 'weihnachten' : SEASON);
 
@@ -86,4 +87,3 @@ export const isNewYearsEve = () => today.getMonth() === 11 && today.getDate() ==
 export const isSpring = () => SEASON === 'fruehling';
 //my birthday: a present waits next to the front door
 export const isBirthday = () => today.getMonth() === 9 && today.getDate() === 16;
-
