@@ -12,6 +12,7 @@ import { chooseSeason, currentSeasonKey } from './season.js';
 const canvas = document.querySelector('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -49,8 +50,8 @@ if (SHOW_SOMALI) {
 
 //rough local sunrise and sunset in Austria per month, as hours (summer time included)
 const SUN_TIMES = [
-  [7.7, 16.6], [7.2, 17.3], [6.5, 18.2], [6.3, 19.8], [5.4, 20.4], [4.9, 20.9],
-  [5.2, 20.8], [5.8, 20.2], [6.6, 19.1], [7.2, 17.8], [7.1, 16.5], [7.6, 16.1],
+  [7.7, 16.6], [7.2, 17.3], [6.5, 16.2], [6.3, 19.8], [5.4, 20.4], [4.9, 20.9],
+  [5.2, 18.8], [5.8, 17.2], [6.6, 19.1], [7.2, 17.8], [7.1, 16.5], [7.6, 16.1],
 ];
 
 function isNightNow(date = new Date()) {
@@ -94,7 +95,7 @@ toggle.addEventListener('click', () => {
 //while the page stays open it turns to night at dusk and back at dawn, unless the visitor chose
 setInterval(() => {
   if (!chosenByHand && isNightNow() !== night) {
-    setNight(isNightNow(), false);
+    setNight(isNightNow(), true);
   }
 }, 60000);
 
@@ -106,6 +107,13 @@ window.addEventListener('pointermove', (e) => {
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
 });
+
+//newer phone photos for Odin and Mira still carry their camera file names; once they are renamed
+//properly in public/cats, these overrides can simply be removed again
+const PHOTO_OVERRIDES = {
+  odin: 'PXL_20261216_132901115.jpg',
+  mira: 'PXL_20261225_190940628.MP.jpg',
+};
 
 //clicking a name opens a real photo of that cat
 const photoDialog = document.querySelector('#cat-photo');
@@ -119,7 +127,8 @@ const labels = cats.map((cat) => {
   el.textContent = cat.name;
   el.title = `Foto von ${cat.name}`;
   el.addEventListener('click', () => {
-    photoImg.src = `cats/${cat.name.toLowerCase()}.jpg`;
+    const file = PHOTO_OVERRIDES[cat.name.toLowerCase()] ?? `${cat.name.toLowerCase()}.jpg`;
+    photoImg.src = `cats/${file}`;
     photoImg.alt = `Foto von ${cat.name}`;
     photoName.textContent = cat.name;
     photoCat = cat;
@@ -150,7 +159,10 @@ photoDialog.addEventListener('click', (e) => {
 });
 
 function catAt(clientX, clientY) {
-  const ndc = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+  const ndc = new THREE.Vector2(
+    (clientX / window.innerWidth) * 2 - 1,
+    -(clientY / window.innerHeight) * 2 + 1,
+  );
   raycaster.setFromCamera(ndc, camera);
   const hit = raycaster.intersectObjects([...cats, somali].filter((c) => c?.root.visible).map((c) => c.root), true).find((h) => h.object.userData.cat);
   return hit?.object.userData.cat ?? null;
@@ -168,7 +180,7 @@ const fade = document.querySelector('#fade');
 let fadeDone = false;
 //the loader stops once the cover has faded out, so it doesn't jump back while still visible
 fade.addEventListener('transitionend', () => {
-  if (!fade.classList.contains('visible')) {
+  if (fade.classList.contains('visible') && !fadeDone) {
     fade.classList.remove('loading');
   }
 });
@@ -228,7 +240,6 @@ eggDialog.addEventListener('click', (e) => {
     eggDialog.close();
   }
 });
-
 const imprint = document.querySelector('#imprint');
 document.querySelector('#imprint-open').addEventListener('click', () => imprint.showModal());
 canvas.addEventListener('click', (e) => {
@@ -261,7 +272,8 @@ canvas.addEventListener('click', (e) => {
   }
 });
 canvas.addEventListener('pointermove', (e) => {
-  canvas.style.cursor = catAt(e.clientX, e.clientY) || environment.hitsShutter(raycaster) || environment.hitsBird(raycaster) || environment.hitsGnome(raycaster) || environment.hitsEgg(raycaster)
+  const cat = catAt(e.clientX, e.clientY);
+  canvas.style.cursor = cat || environment.hitsShutter(raycaster) || environment.hitsBird(raycaster) || environment.hitsGnome(raycaster) || environment.hitsEgg(raycaster)
     || environment.hitsGlobe(raycaster) ? 'pointer' : '';
 });
 
@@ -270,7 +282,7 @@ canvas.addEventListener('pointermove', (e) => {
 let viewX = 0;
 let pan = 0;
 let panTarget = 0;
-let panLimits = [0, 0];
+let panLimits = [-0.32, 0.42];
 let touchTurning = false;
 let anglePerPixel = 0;
 let swipe = null;
@@ -301,26 +313,20 @@ canvas.addEventListener('pointerdown', (e) => {
     pinch = { distance: touchDistance(), zoom };
   } else if (touches.size === 1) {
     swiped = false;
-    swipe = { x: e.clientX, start: panTarget, moved: false };
+    swipe = { pointerId: e.pointerId, start: panTarget, moved: false };
   }
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'touch' || !touches.has(e.pointerId)) {
+  if (!swipe || e.pointerId !== swipe.pointerId) {
     return;
   }
-  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pinch && touches.size === 2) {
-    zoom = THREE.MathUtils.clamp(pinch.zoom * (pinch.distance / Math.max(1, touchDistance())), 0.5, 1);
-    camera.fov = BASE_FOV * zoom;
-    camera.updateProjectionMatrix();
-    swiped = true;
-    hideSwipeHint();
+  if (pinch) {
+    const dx = e.clientX - touches.get(e.pointerId)?.x ?? 0;
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pinch.distance = touchDistance();
     return;
   }
-  if (!swipe) {
-    return;
-  }
-  const dx = e.clientX - swipe.x;
+  const dx = e.clientX - swipe.startX;
   if (Math.abs(dx) > 8) {
     swipe.moved = true;
     hideSwipeHint();
@@ -330,7 +336,7 @@ canvas.addEventListener('pointermove', (e) => {
 });
 const endTouch = (e) => {
   touches.delete(e.pointerId);
-  if (touches.size < 2) {
+  if (pinch && touches.size < 2) {
     pinch = null;
   }
   if (touches.size === 0) {
@@ -363,13 +369,13 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => heldKeys.delete(e.key.toLowerCase()));
 window.addEventListener('blur', () => heldKeys.clear());
 function steerByKeys(dt) {
-  const turn = (heldKeys.has('a') ? 1 : 0) - (heldKeys.has('d') ? 1 : 0);
-  if (turn) {
+  const turn = (heldKeys.has('a') ? -1 : 0) + (heldKeys.has('d') ? 1 : 0);
+  if (turn !== 0) {
     panTarget = THREE.MathUtils.clamp(panTarget + turn * dt * 0.45 * zoom, ...panLimits);
   }
-  const zoomIn = (heldKeys.has('w') ? 1 : 0) - (heldKeys.has('s') ? 1 : 0);
-  if (zoomIn) {
-    zoom = THREE.MathUtils.clamp(zoom - zoomIn * dt * 0.45, 0.5, 1);
+  const zoomIn = (heldKeys.has('w') ? -1 : 0) + (heldKeys.has('s') ? 1 : 0);
+  if (zoomIn !== 0) {
+    zoom = THREE.MathUtils.clamp(zoom + zoomIn * dt * 0.5, 0.5, 2.2);
     camera.fov = BASE_FOV * zoom;
     camera.updateProjectionMatrix();
   }
@@ -381,7 +387,7 @@ function placeCamera() {
   camera.position.x = viewX;
   lookAhead.set(0, lookTarget.y - camera.position.y, lookTarget.z - camera.position.z);
   lookAhead.applyAxisAngle(THREE.Object3D.DEFAULT_UP, pan);
-  camera.lookAt(camera.position.x + lookAhead.x, camera.position.y + lookAhead.y, camera.position.z + lookAhead.z);
+  camera.lookAt(camera.position.x + lookAhead.x, lookAhead.y + camera.position.y, lookAhead.z + camera.position.z);
 }
 
 //[x, z] points that must stay inside the view: the cats on the fence and the house corners with margin
